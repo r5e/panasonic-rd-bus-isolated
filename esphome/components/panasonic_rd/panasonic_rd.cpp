@@ -218,14 +218,23 @@ void PanasonicRD::handle_indoor_status_(const rdbus::Message &m) {
   }
 }
 
-// The wall controller's 60 s record: E3 0A 6B 30 30 30 30 48 <hi> <lo> 4B 20 <cs>.
-// Register 0x48 carries its temperature as two 4-bit bytes; raw = hi << 4 | lo.
+// The wall controller's 60 s record. On a CS-F50MD1E5 + CZ-RD513C:
+//   E3 0A 6B 30 30 30 30 48 <hi> <lo> 4B 20 <cs>
+// and on a W18BD3P (docs/protocol.md) with an extra register in front:
+//   E3 0C 68 00 6B 30 30 30 30 48 <hi> <lo> 50 13 <cs>
+// Register 0x48 after the 0x6B marker carries the controller's temperature as two
+// 4-bit bytes: raw = hi << 4 | lo, in 0.5 C steps by default.
 void PanasonicRD::handle_room_temperature_(const rdbus::Message &m) {
-  if (m.kind != rdbus::MsgKind::FRAME || m.len < 6 || m.data[2] != 0x6B)
+  if (m.kind != rdbus::MsgKind::FRAME || m.len < 6)
     return;
   const uint8_t n = m.data[1];
   const uint8_t *p = m.data + 2;
-  for (uint8_t i = 1; i + 2 < n; i++) {
+  uint8_t i = 0;
+  while (i < n && p[i] != 0x6B)
+    i++;
+  if (i >= n)
+    return;
+  for (i = i + 1; i + 2 < n; i++) {
     if (p[i] != 0x48)
       continue;
     const uint8_t hi = p[i + 1], lo = p[i + 2];
