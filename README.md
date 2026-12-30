@@ -105,7 +105,7 @@ All voltages are **multimeter** readings, which average the 19 kHz carrier. A sc
 
 ### Findings worth knowing
 
-- **R_TX:** with 1 kΩ, frames were echoed correctly but the indoor unit ignored them. With 500 Ω, commands work. This matches Hugo's advice to start at 1 kΩ and go lower, and the other owner's result (680 Ω).
+- **R_TX:** with 1 kΩ, frames were echoed correctly but the indoor unit ignored them. With 500 Ω, commands work. This matches Hugo's advice to start at 1 kΩ and go lower, and [Abishak's result (680 Ω)](https://github.com/hugojm/panasonic-rd-bus/issues/1).
 - **Timing:** this unit family runs about 2–3% slower than Hugo's W18BD3P. Both the measured values and Hugo's defaults (19,300 Hz, 2,000 µs) worked for transmit.
 - **Bus power:** the bus supply is weak (21 V open circuit, pulled down to about 11.5 V by the controller's 8 mA). An ESP32 on Wi-Fi needs tens of mA continuously, so use a 5 V supply.
 
