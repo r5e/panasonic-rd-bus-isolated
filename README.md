@@ -8,7 +8,8 @@ This repo is a **build log and set of build documents**. The protocol work and t
 - **Measurements** from a second unit family (CS-F50MD1E5 / CU-L50DBE5 with a CZ-RD513C controller).
 - **Component additions:** controller temperature, a filter-status fix for this unit, and ECO, odour-wash and indoor-status sensors. These are offered upstream to Hugo, and are included here until merged.
 
-<!-- PHOTO: finished soldered board, top view, next to the breadboard prototype -->
+**Breadboard and soldered Prototype versions**
+![PHOTO: finished soldered board, top view, next to the breadboard prototype](photos/both-builds.jpg)
 
 ## Status
 
@@ -56,9 +57,13 @@ Hugo's isolated design, with the values that worked here:
 
 Download an HTML page and open it in a browser for the full part and jumper tables, orientation checks, build order and tests. Every hole in the Perma-Proto layout was checked by script against the tested circuit.
 
-<!-- PHOTO: breadboard prototype, top view -->
-<!-- PHOTO: soldered board, top view -->
-<!-- PHOTO: soldered board, underside -->
+**Breadboard Prototype Photo**
+
+![Breadboard prototype, top view](photos/breadboard-top.jpg)
+**Soldered Board Photo**
+| Top | Underside |
+|---|---|
+| <img src="photos/soldered-top.jpg" alt="Soldered board, top" width="500"> | <img src="photos/soldered-underside.jpg" alt="Soldered board, underside" width="500"> |
 
 ### Easy mistakes (all made once)
 
@@ -74,8 +79,11 @@ Download an HTML page and open it in a browser for the full part and jumper tabl
 
 First flash over USB from [web.esphome.io](https://web.esphome.io) (Chrome or Edge), then over Wi-Fi after that.
 
-<!-- SCREENSHOT: Home Assistant climate card showing current and target temperature -->
-<!-- SCREENSHOT: device page with the Controller temperature, ECO, Odour wash, Filter and Indoor status entities -->
+**Home Assistant climate card showing current and target temperature**
+![SCREENSHOT: Home Assistant climate card showing current and target temperature](photos/ha-climate-card.png)
+
+**Device page with the Controller temperature, ECO, Odour wash, Filter and Indoor status entities**
+![Screenshot: Device page with the Controller temperature, ECO, Odour wash, Filter and Indoor status entities](photos/ha-device-page.png)
 
 ### Component additions
 
