@@ -1,0 +1,83 @@
+# ESPHome config for the isolated Panasonic R1/R2 bus interface (ESP32-C3-Zero).
+# Tested on a Panasonic CS-F50MD1E5 / CU-L50DBE5 ducted unit with a CZ-RD513C wall
+# controller (left on MASTER), 30 December 2026.
+# Uses the panasonic_rd component from hugojm/panasonic-rd-bus, with the additions in
+# ./components (controller temperature, filter fix, ECO, odour wash, indoor status).
+esphome:
+  name: esp32-c3-aircon
+  friendly_name: ESP32-C3-Aircon
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [panasonic_rd]
+
+logger:
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: Aircon Fallback
+    password: !secret ap_password
+
+captive_portal:
+
+climate:
+  - platform: panasonic_rd
+    id: ac
+    name: Ducted AC
+    rx_pin: GPIO4              # H11L1 output (4.7 kΩ pull-up to 3V3 on the board)
+    rx_pullup: true
+    tx_pin: GPIO5              # 220 Ω to the 6N137 LED
+    transmit: true             # needs R_TX = 500 Ω on this unit (see README)
+    bit_time: 2060us           # measured on this bus; 2000us also worked
+    carrier_frequency: 18860Hz # measured on this bus; 19300Hz also worked
+    setpoint_base: 16
+    setpoint_step: 1
+    setpoint_max_index: 15     # 16-31 °C on the CZ-RD513C
+    mode_values:
+      cool: 0x02
+      heat: 0x01
+      dry: 0x04
+      fan_only: 0x03
+      auto: 0x08
+    fan_values:
+      low: 0x03
+      medium: 0x02
+      high: 0x01
+      auto: 0x08
+    filter_dirty:
+      name: Filter needs cleaning
+    # Additions in ./components:
+    room_temperature:
+      name: Controller temperature   # also fills the card's current temperature
+    eco:
+      name: ECO
+    odour_wash:
+      name: Odour wash
+    indoor_status:
+      name: Indoor status (reg 70)   # meaning not yet known; diagnostic
+
+sensor:
+  - platform: uptime
+    name: Uptime
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 60s

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bus interface breadboard layout</title>
+<meta name="claude:search" content="A hole-by-hole breadboard layout for an isolated ESP32-C3 interface to a two-wire air conditioner controller bus, with every component pin and jumper given a breadboard hole such as b9 or e15. It has a drawn breadboard map, placement and jumper tables, orientation checks and a bench test. Looks like a breadboard wiring diagram on a navy page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--ink:#e8eefc;--dim:#a9b6d8;--esp:#4fc1c6;--bus:#e8452c;--warn:#f7e463;--line:#26345f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:26px;margin-top:1.6em}
+main{max-width:1240px;margin:0 auto;padding:28px 16px 56px}
+p{max-width:72ch}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>.lede{font-size:18px}.lede b{color:var(--warn)}</style>
+<h1>Isolated bus interface: hole-by-hole layout</h1>
+<p class="lede">The isolated interface on one full-size breadboard, with the ESP32-C3-Zero's pins in <b>c1 to c9</b>. The centre groove is the isolation line: columns <b>a–e</b> are the ESP32 side, columns <b>f–j</b> the bus side.</p>
+
+<style>
+figure{margin:20px 0 8px}
+.fig{min-width:900px}
+svg{display:block;width:100%;height:auto}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px;max-width:86ch}
+</style>
+<figure>
+<div class="scroll"><div class="fig"><svg id="board" viewBox="0 0 1000 300" role="img" aria-label="Breadboard map: the ESP32-C3 in rows 1 to 9, the 6N137 in rows 14 to 17 and the H11L1 in rows 22 to 24 straddling the groove, the converter in rows 29 to 34, the transmit driver in rows 34 to 46, and the bridge and screw terminal in rows 50 to 61." font-family="Red Hat Text, system-ui, sans-serif" font-size="11"></svg></div></div>
+<figcaption>Rows 1 to 63 left to right, column a at the bottom and j at the top. Coloured arcs are jumper wires; wires that cross are not connected.</figcaption>
+</figure>
+
+<style>
+.keys{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--dim)}
+.keys b{color:var(--ink);font-weight:600}
+</style>
+<ul class="keys">
+<li><b>Rails, column-a side:</b> red = 3V3, blue = ESP32 ground</li>
+<li><b>Rails, column-j side:</b> red = +V (bus), blue = −V (bus)</li>
+<li><b>Keep empty:</b> holes f–j in rows 1–9 (the C3's other pin row lands there) and a–e in rows 29–30</li>
+</ul>
+
+<style>
+table{border-collapse:collapse;width:100%;max-width:1000px;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600}
+td.h{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:var(--warn);white-space:nowrap}
+tr.grp td{padding-top:18px;font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;font-size:17px;border-bottom:2px solid var(--line)}
+tr.grp.e td{color:var(--esp)}tr.grp.b td{color:var(--bus)}tr.grp.x td{color:var(--warn)}
+.pend{color:var(--dim);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{content:none}}
+</style>
+<h2>Where each part goes</h2>
+<p>Every pin or leg, and the hole it goes in.</p>
+<table class="stack"><thead><tr><th>Part</th><th>Pin or leg</th><th>Hole</th><th>Note</th></tr></thead><tbody id="parts"></tbody></table>
+
+<h2>Jumper wires</h2>
+<table class="stack"><thead><tr><th>From</th><th>To</th><th>Purpose</th></tr></thead><tbody id="jumps"></tbody></table>
+
+<style>ul.checks,ol.steps{padding-left:1.2em;max-width:82ch}ul.checks li,ol.steps li{margin:7px 0}</style>
+<h2>Orientation checks</h2>
+<ul class="checks">
+<li><b>6N137:</b> notch pointing towards <b>row 1</b>, so pin 1 is in e14.</li>
+<li><b>H11L1:</b> notch pointing towards <b>row 63</b>, so pin 1 is in f24. The two chips face opposite ways on purpose.</li>
+<li><b>RBE-0505S converter:</b> pin 1 (+Vin) in h29. Its pins sit at positions 1, 2, 4, 5 and 6, so row 31 stays empty. Find pin 1 from the marking on the case and the datasheet drawing before inserting it.</li>
+<li><b>Zener:</b> the banded end (cathode) in g27, towards the 1 kΩ and +V.</li>
+<li><b>BC547 and 2N7000:</b> place by leg name, checked against each part's datasheet: BC547 collector h39, base h40, emitter h41; 2N7000 source h44, gate h45, drain h46.</li>
+<li><b>W04MG bridge:</b> gently bend its four leads into h50, h52, h54 and h56, following the + and − marks on its body.</li>
+</ul>
+
+<h2>Build order</h2>
+<ol class="steps">
+<li>ESP32 side: the rail jumpers, the 220 Ω and the 6N137, then the H11L1 with its resistor and capacitor.</li>
+<li>Transmit driver on the bus side: 1 kΩ, 4.7 kΩ × 2, BC547, 2N7000, 100 nF and their jumpers. The two R_TX resistors can wait.</li>
+<li>Bench test (below), then remove the temporary link.</li>
+<li>Then the converter, H11L1, zener, 1 kΩ receive resistor, bridge, screw terminal.</li>
+<li>Isolation test, then receive-only on the bus with Hugo's sniffer, then one transmit test with both R_TX resistors fitted.</li>
+</ol>
+
+<style>.note{background:#13214d;padding:16px 18px;max-width:900px;margin:12px 0}.note b{color:var(--warn)}</style>
+<h2>Bench test (converter fitted, nothing on the terminal)</h2>
+<div class="note">
+<p style="margin-top:0">With the converter in place, the bus side has its own power, so this test never joins the two sides. It uses one <b>temporary</b> link, and the board must not go near the aircon until that link is removed.</p>
+<ol class="steps">
+<li>Flash the test config (GP5 as a switch that starts off, GP4 as an input), then power the C3 from USB.</li>
+<li>Converter check: meter on DC volts, black on the <b>−V rail</b>, red in row 34 (+5V iso). Expect about 5–6 V; this converter isn't regulated, so a light load reads a little high.</li>
+<li>Gate check: red in a free hole in <b>row 45</b>. GP5 off: about 0 V. GP5 on: about 5 V. Holding the C3's RESET button: about 0 V, so the transmitter stays off while the ESP32 restarts.</li>
+<li>Drain check: add temporary link T1 from <b>j34</b> to the <b>+V rail</b>. Red in <b>j46</b>. GP5 off: about 5 V. GP5 on: close to 0 V.</li>
+<li><b>Remove T1.</b> Left in, it would connect the bus to the converter's output.</li>
+</ol>
+</div>
+
+<h2>Before it goes near the aircon</h2>
+<ul class="checks">
+<li><b>Isolation test:</b> nothing powered, continuity beeper between the ESP32 ground rail and each bus rail, then between the 3V3 rail and each bus rail. It must stay silent every time.</li>
+<li><b>Tested values:</b> 7.5 V zener (1N5236B), and R_TX = 500 Ω (two 1 kΩ in parallel). With a single 1 kΩ, frames were echoed correctly but the indoor unit ignored them.</li>
+</ul>
+<p style="color:var(--dim);font-size:14px">Based on the isolated design in Hugo's repository (hugojm/panasonic-rd-bus, docs/hardware.md), using the GPIO4 receive and GPIO5 transmit pins from his ESP32-C3 config. Built and tested on a Panasonic CS-F50MD1E5 / CU-L50DBE5 with a CZ-RD513C wall controller, 30 December 2026: 0 bad frames, two-way control from Home Assistant.</p>
+
+</main>
+<script>
+{
+const R=r=>70+(r-1)*14.5;
+const COL={a:226,b:212,c:198,d:184,e:170,f:140,g:126,h:112,i:98,j:84};
+const RAIL={'A+':270,'A-':254,'J+':56,'J-':40};
+const RAILNAME={'A+':'3V3 rail','A-':'ESP32 ground rail','J+':'+V rail','J-':'−V rail'};
+const row=h=>+h.slice(1);
+const pt=(h,ref)=>RAIL[h]!==undefined?[R(ref),RAIL[h]]:[R(row(h)),COL[h[0]]];
+const nm=h=>RAILNAME[h]||h;
+
+// parts: group, name, pending, kind, pins [label, hole], note, extra
+const parts=[
+['e','ESP32-C3-Zero',0,'c3',[['5V','c1'],['GND','c2'],['3V3','c3'],['GP0','c4'],['GP1','c5'],['GP2','c6'],['GP3','c7'],['GP4 (receive)','c8'],['GP5 (transmit)','c9']],'USB-C at the row-1 end; its other pin row sits in h1–h9, so keep f–j in rows 1–9 empty'],
+['e','220 Ω resistor',0,'res',[['leg','b9'],['leg','b15']],'GP5 to the 6N137 LED','220'],
+['e','6N137 optocoupler',0,'chip',[['1 (not used)','e14'],['2 LED anode','e15'],['3 LED cathode','e16'],['4 (not used)','e17'],['5 ground (−V)','f17'],['6 output','f16'],['7 enable','f15'],['8 supply','f14']],'Notch towards row 1',{r0:14,r1:17,notch:'lo'}],
+['e','H11L1 optocoupler',0,'chip',[['4 output','e22'],['5 ground','e23'],['6 supply','e24'],['3 (not used)','f22'],['2 LED cathode','f23'],['1 LED anode','f24']],'Notch towards row 63',{r0:22,r1:24,notch:'hi'}],
+['e','4.7 kΩ resistor',0,'res',[['leg','b22'],['leg','A+']],'H11L1 output pull-up','4.7k'],
+['e','100 nF capacitor',0,'cap',[['leg','b23'],['leg','b24']],'Across H11L1 pins 5 and 6'],
+['b','Zener 1N5236B (7.5 V)',0,'zen',[['anode','g24'],['cathode (band)','g27']],'Band at g27, towards the 1 kΩ'],
+['b','1 kΩ resistor',0,'res',[['leg','i27'],['leg','J+']],'Receive input from +V','1k'],
+['b','100 nF capacitor',0,'cap',[['leg','i14'],['leg','i17']],'Across 6N137 pins 8 and 5'],
+['b','RBE-0505S converter',0,'conv',[['1 +Vin','h29'],['2 −Vin','h30'],['4 (no connection)','h32'],['5 −Vout','h33'],['6 +Vout','h34']],'Row 31 has no pin'],
+['b','1 kΩ resistor',0,'res',[['leg','i34'],['leg','i37']],'6N137 output pull-up','1k'],
+['b','4.7 kΩ resistor',0,'res',[['leg','j37'],['leg','j40']],'To BC547 base','4.7k'],
+['b','BC547 transistor',0,'tr',[['collector','h39'],['base','h40'],['emitter','h41']],'Check legs on its datasheet'],
+['b','4.7 kΩ resistor',0,'res',[['leg','f34'],['leg','f39']],'BC547 collector pull-up','4.7k'],
+['b','2N7000 MOSFET',0,'tr',[['source','h44'],['gate','h45'],['drain','h46']],'Check legs on its datasheet'],
+['b','R_TX 1 kΩ (first)',0,'res',[['leg','i46'],['leg','J+']],'Pulls the bus during transmit','1k'],
+['b','R_TX 1 kΩ (second)',0,'res',[['leg','j46'],['leg','J+']],'In parallel: 500 Ω total. One 1 kΩ was not enough on this unit','1k'],
+['b','W04MG bridge rectifier',0,'bridge',[['+','h50'],['~','h52'],['−','h54'],['~','h56']],'Bend leads into four rows'],
+['b','Screw terminal',0,'term',[['pin','h59'],['pin','h61']],'Bus wires, either way round']
+];
+
+const J=[
+['e','a2','A-','#222','C3 GND to the ESP32 ground rail',0],
+['e','a3','A+','#d8342a','C3 3V3 to the 3V3 rail',0],
+['e','a16','A-','#222','6N137 pin 3 to ground',0],
+['e','a8','a22','#c79a00','GP4 to H11L1 pin 4',-12],
+['e','a23','A-','#222','H11L1 pin 5 to ground',0],
+['e','a24','A+','#d8342a','H11L1 pin 6 to 3V3',0],
+['x','a1','f29','#e07b00','C3 5V to converter +Vin (crosses the groove on purpose)',-34],
+['x','A-','f30','#222','ESP32 ground to converter −Vin (crosses the groove on purpose)',0],
+['b','g14','g15','#7b4bd1','Links 6N137 pins 8 and 7',0],
+['b','h15','g34','#7b4bd1','+5V iso from converter +Vout to the 6N137',22],
+['b','j17','J-','#222','6N137 pin 5 to −V',0],
+['b','g16','g37','#2a7bd8','6N137 output to the transmit driver',-16],
+['b','j23','J-','#222','H11L1 pin 2 to −V',0],
+['b','j33','J-','#222','Converter −Vout to −V',0],
+['b','j41','J-','#222','BC547 emitter to −V',0],
+['b','g39','g45','#2a7bd8','BC547 collector to 2N7000 gate',-12],
+['b','j44','J-','#222','2N7000 source to −V',0],
+['b','j50','J+','#d8342a','Bridge + to the +V rail',0],
+['b','j54','J-','#222','Bridge − to the −V rail',0],
+['b','g52','g59','#666','Bridge ~ to screw terminal',-10],
+['b','g56','g61','#666','Bridge ~ to screw terminal',10]
+];
+
+// ---- draw ----
+let s='';
+s+=`<rect x="20" y="28" width="975" height="254" rx="10" fill="#ebe8df"/>`;
+s+=`<rect x="${R(1)-8}" y="${COL.e-8}" width="${R(63)-R(1)+16}" height="${COL.a-COL.e+16}" fill="#4fc1c6" opacity=".14"/>`;
+s+=`<rect x="${R(1)-8}" y="${COL.j-8}" width="${R(63)-R(1)+16}" height="${COL.f-COL.j+16}" fill="#e8452c" opacity=".1"/>`;
+s+=`<rect x="${R(1)-8}" y="147" width="${R(63)-R(1)+16}" height="16" fill="#d3cfc2"/>`;
+for(const [k,y] of Object.entries(RAIL)){
+ const c=k.endsWith('+')?'#d8342a':'#3b4fd8';
+ s+=`<line x1="${R(1)-6}" y1="${y}" x2="${R(63)+6}" y2="${y}" stroke="${c}" stroke-width="1.5" opacity=".7"/>`;
+}
+const lab={'A+':'3V3','A-':'GND','J+':'+V','J-':'−V'};
+for(const [k,y] of Object.entries(RAIL)) s+=`<text x="58" y="${y+4}" text-anchor="end" fill="#333">${lab[k]}</text>`;
+let dots='';
+for(let r=1;r<=63;r++){
+ for(const c in COL) dots+=`<circle cx="${R(r)}" cy="${COL[c]}" r="1.7"/>`;
+ for(const y of Object.values(RAIL)) dots+=`<circle cx="${R(r)}" cy="${y}" r="1.4"/>`;
+}
+s+=`<g fill="#a9a597">${dots}</g>`;
+for(const c in COL) s+=`<text x="${R(1)-14}" y="${COL[c]+4}" text-anchor="middle" fill="#444" font-weight="600">${c}</text><text x="${R(63)+14}" y="${COL[c]+4}" text-anchor="middle" fill="#444" font-weight="600">${c}</text>`;
+for(const r of [1,5,10,15,20,25,30,35,40,45,50,55,60,63]) s+=`<text x="${R(r)}" y="22" text-anchor="middle" fill="#e8eefc">${r}</text><text x="${R(r)}" y="296" text-anchor="middle" fill="#e8eefc">${r}</text>`;
+
+const dash=p=>p?' stroke-dasharray="4 3"':'';
+const draw=[];
+for(const [g,name,pend,kind,pins,note,ex] of parts){
+ const H=pins.map(p=>p[1]);
+ if(kind==='c3'){
+  draw.push(`<rect x="${R(1)-8}" y="${COL.h-8}" width="${R(9)-R(1)+16}" height="${COL.c-COL.h+16}" rx="4" fill="#1d1d1d"/>`);
+  draw.push(`<text x="${(R(1)+R(9))/2}" y="150" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">ESP32-C3</text>`);
+  for(let r=1;r<=9;r++) draw.push(`<circle cx="${R(r)}" cy="${COL.h}" r="2.6" fill="#777"/>`);
+  draw.push(`<text x="${(R(1)+R(9))/2}" y="${COL.h+15}" text-anchor="middle" fill="#9aa3b5" font-size="9">other pin row: unused</text>`);
+  pins.forEach(([l,h])=>{const[x,y]=pt(h);draw.push(`<circle cx="${x}" cy="${y}" r="3" fill="#d4af37"/><text transform="rotate(-90 ${x+3} ${y-8})" x="${x+3}" y="${y-8}" fill="${/GP4/.test(l)?'#f7e463':/GP5/.test(l)?'#7ee2a8':'#fff'}" font-size="9.5">${l.split(' ')[0]}</text>`)});
+ }
+ if(kind==='res'||kind==='cap'){
+  const[a,b]=H;const p1=pt(a,row(b)||0),p2=pt(b,row(a));
+  const P1=RAIL[a]!==undefined?pt(a,row(b)):p1, P2=RAIL[b]!==undefined?pt(b,row(a)+(/second/.test(name)?1.4:0)):p2;
+  const mx=(P1[0]+P2[0])/2,my=(P1[1]+P2[1])/2,v=P1[0]===P2[0];
+  const col=kind==='cap'?'#e9c46a':'#c8a26b';
+  draw.push(`<line x1="${P1[0]}" y1="${P1[1]}" x2="${P2[0]}" y2="${P2[1]}" stroke="#8a6a3a" stroke-width="2"/>`);
+  draw.push(v?`<rect x="${mx-4}" y="${my-9}" width="8" height="18" rx="2" fill="${col}" stroke="#7a5a2c"/>`:`<rect x="${mx-9}" y="${my-4}" width="18" height="8" rx="2" fill="${col}" stroke="#7a5a2c"/>`);
+  const t=kind==='cap'?'100n':ex;
+  draw.push(v?`<text x="${mx+7}" y="${my+4}" fill="#3a2a10" font-size="10">${t}</text>`:`<text x="${mx}" y="${my-7}" text-anchor="middle" fill="#3a2a10" font-size="10">${t}</text>`);
+  [P1,P2].forEach(p=>draw.push(`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#8a6a3a"/>`));
+ }
+ if(kind==='chip'){
+  const{r0,r1,notch}=ex;const x0=R(r0)-7,x1=R(r1)+7;
+  draw.push(`<rect x="${x0}" y="132" width="${x1-x0}" height="46" rx="3" fill="${pend?'#3a3a3a':'#1d1d1d'}"${pend?' stroke="#e8eefc" stroke-dasharray="4 3"':''}/>`);
+  const nx=notch==='lo'?x0:x1;
+  draw.push(`<circle cx="${nx}" cy="155" r="5" fill="#ebe8df"/>`);
+  draw.push(`<text x="${(x0+x1)/2}" y="159" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="600">${name.split(' ')[0]}</text>`);
+  pins.forEach(([l,h])=>{const[x,y]=pt(h);draw.push(`<circle cx="${x}" cy="${y}" r="2.6" fill="#d9d9d9"/><text x="${x}" y="${y<155?y+11:y-5}" text-anchor="middle" fill="#cfd8ec" font-size="8.5">${l.split(' ')[0]}</text>`)});
+ }
+ if(kind==='zen'){
+  const[p1,p2]=H.map(h=>pt(h));
+  draw.push(`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#555" stroke-width="2"/><rect x="${(p1[0]+p2[0])/2-10}" y="${p1[1]-4}" width="20" height="8" rx="3" fill="#f2a7a0" stroke="#8a3a30"${dash(pend)}/><line x1="${(p1[0]+p2[0])/2+6}" y1="${p1[1]-4}" x2="${(p1[0]+p2[0])/2+6}" y2="${p1[1]+4}" stroke="#222" stroke-width="2.5"/>`);
+  draw.push(`<text x="${(p1[0]+p2[0])/2}" y="160" text-anchor="middle" fill="#333" font-size="10">zener</text>`);
+  [p1,p2].forEach(p=>draw.push(`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#555"/>`));
+ }
+ if(kind==='conv'){
+  const xa=R(29)-6,xb=R(35)+6;
+  draw.push(`<rect x="${xa}" y="${COL.h-7}" width="${xb-xa}" height="14" rx="2" fill="#2b3a55" stroke="#e8eefc"${dash(pend)}/>`);
+  pins.forEach(([l,h])=>{const[x,y]=pt(h);draw.push(`<circle cx="${x}" cy="${y}" r="2.4" fill="#d9d9d9"/>`)});
+  draw.push(`<text x="${(xa+xb)/2}" y="160" text-anchor="middle" fill="#333" font-size="10">converter (pin 1 at h29)</text>`);
+ }
+ if(kind==='tr'){
+  const xs=H.map(h=>pt(h)[0]);const xa=Math.min(...xs)-7,xb=Math.max(...xs)+7;
+  draw.push(`<path d="M${xa} ${COL.h} a${(xb-xa)/2} 12 0 0 0 ${xb-xa} 0 z" fill="#1d1d1d"/>`);
+  H.forEach(h=>{const[x,y]=pt(h);draw.push(`<circle cx="${x}" cy="${y}" r="2.4" fill="#d9d9d9"/>`)});
+  pins.forEach(([l,h])=>{const[x]=pt(h);draw.push(`<text x="${x}" y="${COL.h-6}" text-anchor="middle" fill="#333" font-size="8.5">${l[0].toUpperCase()}</text>`)});
+  draw.push(`<text x="${(xa+xb)/2}" y="160" text-anchor="middle" fill="#333" font-size="10">${name.split(' ')[0]}</text>`);
+ }
+ if(kind==='bridge'){
+  const xa=R(50)-8,xb=R(56)+8;
+  draw.push(`<rect x="${xa}" y="${COL.h-10}" width="${xb-xa}" height="20" rx="10" fill="#1d1d1d" stroke="#e8eefc"${dash(pend)}/>`);
+  pins.forEach(([l,h])=>{const[x,y]=pt(h);draw.push(`<circle cx="${x}" cy="${y}" r="2.4" fill="#d9d9d9"/><text x="${x}" y="${COL.h-13}" text-anchor="middle" fill="#333" font-size="10" font-weight="600">${l}</text>`)});
+  draw.push(`<text x="${(xa+xb)/2}" y="160" text-anchor="middle" fill="#333" font-size="10">W04MG bridge</text>`);
+ }
+ if(kind==='term'){
+  const xa=R(59)-9,xb=R(61)+9;
+  draw.push(`<rect x="${xa}" y="${COL.j-6}" width="${xb-xa}" height="${COL.h-COL.j+14}" rx="3" fill="#2e7d32"/><text x="${(xa+xb)/2}" y="${COL.j+16}" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">bus</text>`);
+  draw.push(`<text x="${(xa+xb)/2}" y="160" text-anchor="middle" fill="#333" font-size="10">terminal</text>`);
+ }
+}
+for(const [g,a,b,col,why,bend] of J){
+ const A=RAIL[a]!==undefined?pt(a,row(b)):pt(a), B=RAIL[b]!==undefined?pt(b,row(a)):pt(b);
+ if(!bend){draw.push(`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`)}
+ else{const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1;
+  const cx=mx+dy/L*bend*1.3,cy=my-dx/L*bend*1.3;
+  draw.push(`<path d="M${A[0]} ${A[1]} Q${cx} ${cy} ${B[0]} ${B[1]}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`)}
+ [A,B].forEach(p=>draw.push(`<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="${col}"/>`));
+}
+document.getElementById('board').innerHTML=s+draw.join('');
+
+// ---- tables ----
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GN={e:'ESP32 side (columns a–e)',b:'Bus side (columns f–j)',x:'Crossing the groove (by design)'};
+let pr='',last='';
+for(const [g,name,pend,kind,pins,note] of parts){
+ if(g!==last){pr+=`<tr class="grp ${g}"><td colspan="4">${GN[g]}</td></tr>`;last=g}
+ pins.forEach(([l,h],i)=>{pr+=`<tr><td>${i?'':esc(name)+(pend?' <span class="pend">(arriving)</span>':'')}</td><td>${esc(l)}</td><td class="h">${esc(nm(h))}</td><td>${i?'':esc(note)}</td></tr>`});
+}
+document.getElementById('parts').innerHTML=pr;
+let jr='';last='';
+for(const [g,a,b,col,why] of J){
+ if(g!==last){jr+=`<tr class="grp ${g}"><td colspan="3">${GN[g]}</td></tr>`;last=g}
+ jr+=`<tr><td class="h">${esc(nm(a))}</td><td class="h">${esc(nm(b))}</td><td>${esc(why)}</td></tr>`;
+}
+document.getElementById('jumps').innerHTML=jr;
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>
