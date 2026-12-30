@@ -8,8 +8,7 @@ This repo is a **build log and set of build documents**. The protocol work and t
 - **Measurements** from a second unit family (CS-F50MD1E5 / CU-L50DBE5 with a CZ-RD513C controller).
 - **Component additions:** controller temperature, a filter-status fix for this unit, and ECO, odour-wash and indoor-status sensors. These are offered upstream to Hugo, and are included here until merged.
 
-**Breadboard and soldered Prototype versions**
-![PHOTO: finished soldered board, top view, next to the breadboard prototype](photos/both-builds.jpg)
+![Breadboard prototype and finished soldered board](photos/both-builds.jpg)
 
 ## Status
 
@@ -22,11 +21,15 @@ This repo is a **build log and set of build documents**. The protocol work and t
 
 Tested 30 December 2026.
 
+![The soldered board installed](photos/installed.jpg)
+
 ## Tested system
 
 - Indoor unit **CS-F50MD1E5**, outdoor **CU-L50DBE5** (ducted, about 2009)
 - Wall controller **CZ-RD513C**, wired to the indoor unit's CN-REM header, MASTER/SLAVE switch on MASTER
 - ESP32-C3-Zero (Waveshare), ESPHome 2026.12.3
+
+![Back of the CZ-RD513C wall controller: R1/R2 terminals and MASTER/SLAVE switch](photos/wall-controller-terminals.jpg)
 
 Another owner has reported the same results with a **CS-F50DD1E5** indoor unit and the same outdoor unit ([hugojm/panasonic-rd-bus#1](https://github.com/hugojm/panasonic-rd-bus/issues/1)).
 
@@ -50,20 +53,20 @@ Hugo's isolated design, with the values that worked here:
 
 ## Build documents
 
-| Layout | Page | Image |
+| Layout | Read on GitHub | Image |
 |---|---|---|
-| Full-size breadboard (prototype) | [docs/breadboard-layout.html](docs/breadboard-layout.html) | ![breadboard](docs/images/breadboard-layout.png) |
-| Perma-Proto half-size (soldered) | [docs/perma-proto-layout.html](docs/perma-proto-layout.html) | ![perma-proto](docs/images/perma-proto-layout.png) |
+| Full-size breadboard (prototype) | [docs/breadboard-layout.md](docs/breadboard-layout.md) | ![breadboard](docs/images/breadboard-layout.png) |
+| Perma-Proto half-size (soldered) | [docs/perma-proto-layout.md](docs/perma-proto-layout.md) | ![perma-proto](docs/images/perma-proto-layout.png) |
 
-Download an HTML page and open it in a browser for the full part and jumper tables, orientation checks, build order and tests. Every hole in the Perma-Proto layout was checked by script against the tested circuit.
+Each page has the full part and jumper tables, orientation checks, build order and tests. The same content is also available as single styled web pages ([breadboard](docs/breadboard-layout.html), [Perma-Proto](docs/perma-proto-layout.html)) to download and print. Every hole in the Perma-Proto layout was checked by script against the tested circuit.
 
-**Breadboard Prototype Photo**
+| Breadboard prototype | Soldered, top | Soldered, underside |
+|---|---|---|
+| ![Breadboard prototype](photos/breadboard-top.jpg) | ![Soldered board, top](photos/soldered-top.jpg) | ![Soldered board, underside](photos/soldered-underside.jpg) |
 
-![Breadboard prototype, top view](photos/breadboard-top.jpg)
-**Soldered Board Photo**
-| Top | Underside |
-|---|---|
-| <img src="photos/soldered-top.jpg" alt="Soldered board, top" width="500"> | <img src="photos/soldered-underside.jpg" alt="Soldered board, underside" width="500"> |
+The ESP32-C3's unused pin row was clipped so it sits flat on the Perma-Proto:
+
+![ESP32-C3 with its unused pin row clipped](photos/esp32-pin-clipping.jpg)
 
 ### Easy mistakes (all made once)
 
@@ -79,11 +82,13 @@ Download an HTML page and open it in a browser for the full part and jumper tabl
 
 First flash over USB from [web.esphome.io](https://web.esphome.io) (Chrome or Edge), then over Wi-Fi after that.
 
-**Home Assistant climate card showing current and target temperature**
-![SCREENSHOT: Home Assistant climate card showing current and target temperature](photos/ha-climate-card.png)
+| Climate card | Device entities |
+|---|---|
+| ![Home Assistant climate card](photos/ha-climate-card.png) | ![ESPHome device page in Home Assistant](photos/ha-device-page.png) |
 
-**Device page with the Controller temperature, ECO, Odour wash, Filter and Indoor status entities**
-![Screenshot: Device page with the Controller temperature, ECO, Odour wash, Filter and Indoor status entities](photos/ha-device-page.png)
+The logs show every frame, the 15-second bus statistics and each transmitted command:
+
+![ESPHome logs: frames, stats with 0 bad, and an echoed command](photos/esphome-logs.png)
 
 ### Component additions
 
@@ -113,7 +118,7 @@ All voltages are **multimeter** readings, which average the 19 kHz carrier. A sc
 
 ### Findings worth knowing
 
-- **R_TX:** with 1 kΩ, frames were echoed correctly but the indoor unit ignored them. With 500 Ω, commands work. This matches Hugo's advice to start at 1 kΩ and go lower, and [Abishak's result (680 Ω)](https://github.com/hugojm/panasonic-rd-bus/issues/1).
+- **R_TX:** with 1 kΩ, frames were echoed correctly but the indoor unit ignored them. With 500 Ω, commands work. This matches Hugo's advice to start at 1 kΩ and go lower, and the other owner's result (680 Ω).
 - **Timing:** this unit family runs about 2–3% slower than Hugo's W18BD3P. Both the measured values and Hugo's defaults (19,300 Hz, 2,000 µs) worked for transmit.
 - **Bus power:** the bus supply is weak (21 V open circuit, pulled down to about 11.5 V by the controller's 8 mA). An ESP32 on Wi-Fi needs tens of mA continuously, so use a 5 V supply.
 
